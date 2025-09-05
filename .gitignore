@@ -1,0 +1,53 @@
+# OS
+Thumbs.db
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE/Editor
+.vscode/
+.idea/
+*.code-workspace
+
+# Django
+*.log
+staticfiles/
+media/
+
+# Env & secrets
+.env
+*.env
+
+# Databases & data
+*.sqlite3
+*.db
+data/*.db
+!data/images/
+
+# Reports/exports
+*.xlsx
+*.csv
+
+# Cache
+.cache/
+.coverage
+pytest_cache/
+
+# Misc
+*.bak
+*.tmp
+~$*

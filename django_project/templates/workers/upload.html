@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Загрузка паспортов{% endblock %}
+
+{% block content %}
+<div class="container">
+	<h1>Загрузка паспортов</h1>
+
+
+
+	<form method="post" enctype="multipart/form-data" class="upload-form form">
+		{% csrf_token %}
+		<div class="form-group">
+			<label for="agency">Выберите агентство:</label>
+			<select name="agency" id="agency" required class="form-control">
+				<option value="">-- Выберите агентство --</option>
+				{% for agency in agencies %}
+					<option value="{{ agency.id }}">{{ agency.agency_code }}</option>
+				{% endfor %}
+			</select>
+		</div>
+
+		<div class="form-group">
+			<label for="files">Выберите файлы:</label>
+			<div class="file-input-wrapper">
+				<input type="file" name="files" id="files" accept=".zip,.pdf,.png,.jpg,.jpeg,.webp" multiple required onchange="updateFileLabel(this)">
+				<label for="files" class="file-input-label" id="file-label">
+					<span class="file-input-icon">📁</span>
+					<span id="file-text">Перетащите файлы сюда или нажмите для выбора</span>
+				</label>
+			</div>
+			<small class="form-text">Поддерживаются: ZIP, PDF, изображения (PNG, JPG, JPEG, WebP). Можно выбрать несколько.</small>
+		</div>
+
+		<button type="submit" class="btn btn-primary">Загрузить</button>
+	</form>
+</div>
+
+<script>
+
+function updateFileLabel(input) {
+	const label = document.getElementById('file-label');
+	const fileText = document.getElementById('file-text');
+	if (input.files && input.files.length > 0) {
+		if (input.files.length === 1) {
+			const file = input.files[0];
+			fileText.textContent = file.name;
+			const icon = label.querySelector('.file-input-icon');
+			if (file.type && file.type.startsWith('image/')) icon.textContent = '🖼️';
+			else if (file.type === 'application/pdf') icon.textContent = '📄';
+			else if (file.type === 'application/zip' || (file.name || '').toLowerCase().endsWith('.zip')) icon.textContent = '📦';
+			else icon.textContent = '📁';
+		} else {
+			fileText.textContent = `Выбрано файлов: ${input.files.length}`;
+			label.querySelector('.file-input-icon').textContent = '📚';
+		}
+		label.classList.add('has-file');
+	} else {
+		fileText.textContent = 'Перетащите файлы сюда или нажмите для выбора';
+		label.classList.remove('has-file');
+		label.querySelector('.file-input-icon').textContent = '📁';
+	}
+}
+</script>
+{% endblock %}
+
+
+

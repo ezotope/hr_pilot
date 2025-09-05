@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Вход — HR Pilot{% endblock %}
+{% block content %}
+<h2 style="text-align:center">Вход</h2>
+{% if form.errors %}
+<div class="alert error" style="max-width:420px;margin:0 auto 12px auto">Упс, что-то не те данные. Проверьте логин и пароль.</div>
+{% endif %}
+<div style="display:flex; justify-content:center;">
+	<div class="card" style="max-width:420px; width:100%">
+		<form method="post">
+			{% csrf_token %}
+			<input type="hidden" name="next" value="{{ next }}" />
+			<div style="display:flex;flex-direction:column;gap:12px">
+				<label>
+					<div class="muted" style="margin-bottom:6px">Логин</div>
+					<input type="text" name="username" autofocus required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg)" />
+				</label>
+				<label>
+					<div class="muted" style="margin-bottom:6px">Пароль</div>
+					<input type="password" name="password" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg)" />
+				</label>
+				<button class="btn" type="submit">Войти</button>
+			</div>
+		</form>
+	</div>
+</div>
+{% endblock %}

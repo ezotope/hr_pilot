@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load worker_extras %}
+
+{% block title %}Список сотрудников{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Список сотрудников</h1>
+    <form method="get" class="form" style="margin:12px 0 20px 0; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <label class="muted">Агентство:</label>
+        <select name="agency" class="form-control" style="max-width:200px">
+            <option value="">Все</option>
+            {% for agency in agencies %}
+                <option value="{{ agency.agency_code }}" {% if active_agency == agency.agency_code %}selected{% endif %}>{{ agency.agency_code }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Показать</button>
+        {% if active_agency %}
+            <a href="?" class="btn btn-sm btn-secondary">Сбросить</a>
+        {% endif %}
+    </form>
+
+    <!-- Таблица сотрудников -->
+    {% if workers %}
+        <div class="workers-table">
+            <h2>Сотрудники ({{ workers|length }})</h2>
+            
+            <div class="export-buttons">
+                <a href="{% url 'workers:export_csv' %}" class="btn btn-secondary">Экспорт CSV</a>
+                <a href="{% url 'workers:export_excel' %}" class="btn btn-secondary">Экспорт Excel</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Агентство</th>
+                            <th>Фамилия</th>
+                            <th>Имя</th>
+                            <th>Дата рождения</th>
+                            <th>Срок действия</th>
+                            <th>Номер документа</th>
+                            <th>Национальность</th>
+                            <th>Пол</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for worker in workers %}
+                        <tr>
+                            <td>
+                                {% if worker.agency_code %}
+                                    {{ worker.agency_code }}
+                                {% elif worker.agency %}
+                                    {{ worker.agency.agency_code }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ worker.surname|default:'' }}</td>
+                            <td>{{ worker.given_names|default:'' }}</td>
+                            <td>{{ worker.date_of_birth|mrz_date:'dob' }}</td>
+                            <td>{{ worker.date_of_expiry|mrz_date:'exp' }}</td>
+                            <td>{{ worker.mrz_document_number|default:'' }}</td>
+                            <td>{{ worker.nationality|default:'' }}</td>
+                            <td>{{ worker.sex|default:'' }}</td>
+                            <td>
+                                <a href="{% url 'workers:detail' worker.id %}" class="btn btn-sm btn-primary">Просмотр</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="no-workers">
+            <p>Сотрудники не найдены. Загрузите документы для начала работы.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function updateFileLabel(input) {
+    const label = document.getElementById('file-label');
+    const fileText = document.getElementById('file-text');
+    
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        fileText.textContent = file.name;
+        label.classList.add('has-file');
+        
+        // Обновляем иконку в зависимости от типа файла
+        const icon = label.querySelector('.file-input-icon');
+        if (file.type.startsWith('image/')) {
+            icon.textContent = '🖼️';
+        } else if (file.type === 'application/pdf') {
+            icon.textContent = '📄';
+        } else if (file.type === 'application/zip') {
+            icon.textContent = '📦';
+        } else {
+            icon.textContent = '📁';
+        }
+    } else {
+        fileText.textContent = 'Перетащите файл сюда или нажмите для выбора';
+        label.classList.remove('has-file');
+        label.querySelector('.file-input-icon').textContent = '📁';
+    }
+}
+
+// Drag and drop functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('file');
+    const label = document.getElementById('file-label');
+    
+    label.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        label.style.borderColor = 'var(--accent)';
+        label.style.background = 'rgba(5, 182, 211, 0.08)';
+    });
+    
+    label.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        if (!label.contains(e.relatedTarget)) {
+            label.style.borderColor = '';
+            label.style.background = '';
+        }
+    });
+    
+    label.addEventListener('drop', function(e) {
+        e.preventDefault();
+        label.style.borderColor = '';
+        label.style.background = '';
+        
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            fileInput.files = e.dataTransfer.files;
+            updateFileLabel(fileInput);
+        }
+    });
+});
+</script>
+{% endblock %}

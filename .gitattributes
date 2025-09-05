@@ -1,0 +1,28 @@
+# Auto-normalize text files to LF in repo
+* text=auto eol=lf
+
+# Keep CRLF for Windows scripts
+*.bat eol=crlf
+*.cmd eol=crlf
+*.ps1 eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.zip binary
+
+# Explicit LF for common text
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf

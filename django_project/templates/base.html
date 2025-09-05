@@ -1,0 +1,69 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>{% block title %}HR Pilot{% endblock %}</title>
+	<link rel="stylesheet" href="{% static 'app.css' %}"/>
+	<script>
+	(function(){
+		var saved = localStorage.getItem('theme') || 'dark';
+		document.documentElement.setAttribute('data-theme', saved);
+	})();
+	</script>
+</head>
+<body>
+	<header class="app-header">
+		<div class="wrap">
+			<div class="brand">RUSAL • HR Pilot</div>
+			<nav class="nav">
+				<a href="/workers/">Сотрудники</a>
+				<a href="/workers/upload/">Загрузка</a>
+				<a href="/admin/">Админка</a>
+				<label class="theme-toggle" title="Переключить тему">
+					<input id="theme-toggle" type="checkbox" />
+					<div class="icons"><span>🌙</span><span>☀️</span></div>
+					<div class="knob"></div>
+				</label>
+			</nav>
+		</div>
+	</header>
+	<main class="app-main wrap">
+		{% block content %}{% endblock %}
+	</main>
+	<!-- Global toast messages -->
+	{% if messages %}
+	<div class="toasts" id="toasts">
+		{% for message in messages %}
+			<div class="toast toast-{{ message.tags }}">{{ message }}</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+	<footer class="app-footer">
+		<div class="wrap"><span>RUSAL • HR Pilot</span><span class="muted">Created by Ilya Kashnikov</span></div>
+	</footer>
+	<script>
+	(function(){
+		var el = document.getElementById('theme-toggle');
+		if(!el) return;
+		var saved = localStorage.getItem('theme') || 'dark';
+		el.checked = (saved === 'light');
+		el.addEventListener('change', function(){
+			var v = this.checked ? 'light' : 'dark';
+			document.documentElement.setAttribute('data-theme', v);
+			localStorage.setItem('theme', v);
+		});
+	})();
+	// Auto-hide toasts
+	(function(){
+		var c = document.getElementById('toasts');
+		if(!c) return;
+		setTimeout(function(){
+			c.classList.add('fade');
+			setTimeout(function(){ if(c && c.parentNode){ c.parentNode.removeChild(c); } }, 800);
+		}, 3500);
+	})();
+	</script>
+</body>
+</html>
